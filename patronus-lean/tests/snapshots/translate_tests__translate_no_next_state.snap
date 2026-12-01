@@ -23,22 +23,26 @@ structure Input where
   «_state_0$next» : BitVec 1
 
 def NoNext_sys : TransSys State Input State := {
-  init := fun (o : State) (i : Input) => {
-    «x» := o.«x»
-    «free» := 5#4
-    «_state_0» := 1#1
-  },
-  next := fun (s : State) (i : Input) => {
-    «x» := (s.«x» + i.«a»)
-    «free» := i.«free$next»
-    «_state_0» := i.«_state_0$next»
-  },
+  init := fun (o : State) (i : Input) => (
+    {
+      «x» := o.«x»
+      «free» := 5#4
+      «_state_0» := 1#1
+    }
+  ),
+  next := fun (s : State) (i : Input) => (
+    {
+      «x» := (s.«x» + i.«a»)
+      «free» := i.«free$next»
+      «_state_0» := i.«_state_0$next»
+    }
+  ),
   constraint := fun (s : State) (i : Input) => (
     true
   ),
   bad := fun (s : State) (i : Input) => (
     false || (((BitVec.ofBool (BitVec.ult s.«x» (s.«x» + s.«free»))) &&& s.«_state_0») == 1#1)
-  ),
+  )
 }
 
 theorem NoNext_safe : NoNext_sys.safe := by sorry

@@ -316,43 +316,50 @@ fn translate_system(
         .cloned()
         .collect();
 
-    let base = EnvBase {
+    let init_base = EnvBase {
         state: ("o", &state_set),
         input: ("i", &input_names),
+    };
+    let base = EnvBase {
+        state: ("s", &state_set),
+        input: init_base.input,
     };
 
     writeln!(out, "def {sys_name}_sys : TransSys State Input State := {{")?;
 
     // Write initial state function
-    writeln!(out, "  init := fun (o : State) (i : Input) => {{")?;
+    writeln!(out, "  init := fun (o : State) (i : Input) => (")?;
 
     // Get all top-level expressions for initial states
     let init_roots: Vec<ExprRef> = state_names
         .iter()
         .filter_map(|(state, _)| state.init)
         .collect();
-    let init_lets = emit_lets(ctx, &init_roots, &base, out)?;
+    let init_lets = emit_lets(ctx, &init_roots, &init_base, out)?;
 
     let init_env = Env {
-        state: base.state,
-        input: base.input,
+        state: init_base.state,
+        input: init_base.input,
         bound: &init_lets,
     };
+
+    writeln!(out, "    {{")?;
     for (state, name) in state_names.iter() {
         let esc_name = escape_name(name.clone());
         if let Some(init) = state.init {
             // State has explicit initial expression
             let init_str = translate_expr(ctx, init, &init_env);
-            writeln!(out, "    {esc_name} := {init_str}")?;
+            writeln!(out, "      {esc_name} := {init_str}")?;
         } else {
             // State has no explicit initial expression: let oracle decide
-            writeln!(out, "    {esc_name} := o.{esc_name}")?;
+            writeln!(out, "      {esc_name} := o.{esc_name}")?;
         }
     }
-    writeln!(out, "  }},")?;
+    writeln!(out, "    }}")?;
+    writeln!(out, "  ),")?;
 
     // Write next-state function
-    writeln!(out, "  next := fun (s : State) (i : Input) => {{")?;
+    writeln!(out, "  next := fun (s : State) (i : Input) => (")?;
 
     // Get all top-level expressions for next-states
     let next_roots: Vec<ExprRef> = state_names
@@ -366,24 +373,25 @@ fn translate_system(
         input: base.input,
         bound: &next_lets,
     };
+
+    writeln!(out, "    {{")?;
     for (state, name) in state_names.iter() {
         let esc_name = escape_name(name.clone());
         if let Some(next) = state.next {
             // State has explicit transition
             let next_str = translate_expr(ctx, next, &next_env);
-            writeln!(out, "    {esc_name} := {next_str}")?;
+            writeln!(out, "      {esc_name} := {next_str}")?;
         } else {
             // State has no transition: next value is chosen freely through its `$next` input
             let next_input = escape_name(next_input_names[&state.symbol].clone());
-            writeln!(out, "    {esc_name} := i.{next_input}")?;
+            writeln!(out, "      {esc_name} := i.{next_input}")?;
         }
     }
-
-    writeln!(out, "  }},")?;
+    writeln!(out, "    }}")?;
+    writeln!(out, "  ),")?;
 
     // Write constraint function
     writeln!(out, "  constraint := fun (s : State) (i : Input) => (")?;
-    write!(out, "    true")?;
 
     let cons_lets = emit_lets(ctx, &sys.constraints, &base, out)?;
     let cons_env = Env {
@@ -391,17 +399,17 @@ fn translate_system(
         input: base.input,
         bound: &cons_lets,
     };
+
+    write!(out, "    true")?;
     for &cons in sys.constraints.iter() {
         let cons_str = translate_expr(ctx, cons, &cons_env);
         write!(out, " && ({cons_str} == 1#1)")?;
     }
-
     writeln!(out)?;
     writeln!(out, "  ),")?;
 
     // Write bad state function
     writeln!(out, "  bad := fun (s : State) (i : Input) => (")?;
-    write!(out, "    false")?;
 
     let bad_lets = emit_lets(ctx, &sys.bad_states, &base, out)?;
     let bad_env = Env {
@@ -409,13 +417,14 @@ fn translate_system(
         input: base.input,
         bound: &bad_lets,
     };
+
+    write!(out, "    false")?;
     for &bad in sys.bad_states.iter() {
         let bad_str = translate_expr(ctx, bad, &bad_env);
         write!(out, " || ({bad_str} == 1#1)")?;
     }
-
     writeln!(out)?;
-    writeln!(out, "  ),")?;
+    writeln!(out, "  )")?;
     writeln!(out, "}}")?;
 
     // Write top-level safety theorems

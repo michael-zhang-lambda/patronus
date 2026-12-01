@@ -28,32 +28,39 @@ structure Input where
   «clk» : BitVec 1
 
 def Bitwise_sys : TransSys State Input State := {
-  init := fun (o : State) (i : Input) => {
-    «r_nand» := 0#4
-    «r_red» := 0#3
-    «r_xnor» := 0#4
-    «r_nor» := 0#4
-    «r_not» := 0#4
-    «r_xor» := 0#4
-    «r_or» := 0#4
-    «r_and» := 0#4
-  },
-  next := fun (s : State) (i : Input) => {
-    «r_nand» := (~~~(i.«a» &&& i.«b»))
-    «r_red» := (BitVec.append (BitVec.ofBool (i.«a» == 15#4)) (BitVec.append (~~~(BitVec.ofBool (i.«a» == 0#4))) ((((BitVec.extractLsb 0 0 i.«a») ^^^ (BitVec.extractLsb 1 1 i.«a»)) ^^^ (BitVec.extractLsb 2 2 i.«a»)) ^^^ (BitVec.extractLsb 3 3 i.«a»))))
-    «r_xnor» := (~~~(i.«a» ^^^ i.«b»))
-    «r_nor» := (~~~(i.«a» ||| i.«b»))
-    «r_not» := (~~~i.«a»)
-    «r_xor» := (i.«a» ^^^ i.«b»)
-    «r_or» := (i.«a» ||| i.«b»)
-    «r_and» := (i.«a» &&& i.«b»)
-  },
+  init := fun (o : State) (i : Input) => (
+    {
+      «r_nand» := 0#4
+      «r_red» := 0#3
+      «r_xnor» := 0#4
+      «r_nor» := 0#4
+      «r_not» := 0#4
+      «r_xor» := 0#4
+      «r_or» := 0#4
+      «r_and» := 0#4
+    }
+  ),
+  next := fun (s : State) (i : Input) => (
+    let t0 : BitVec 4 := (i.«a» &&& i.«b»)
+    let t1 : BitVec 4 := (i.«a» ^^^ i.«b»)
+    let t2 : BitVec 4 := (i.«a» ||| i.«b»)
+    {
+      «r_nand» := (~~~t0)
+      «r_red» := (BitVec.append (BitVec.ofBool (i.«a» == 15#4)) (BitVec.append (~~~(BitVec.ofBool (i.«a» == 0#4))) ((((BitVec.extractLsb 0 0 i.«a») ^^^ (BitVec.extractLsb 1 1 i.«a»)) ^^^ (BitVec.extractLsb 2 2 i.«a»)) ^^^ (BitVec.extractLsb 3 3 i.«a»))))
+      «r_xnor» := (~~~t1)
+      «r_nor» := (~~~t2)
+      «r_not» := (~~~i.«a»)
+      «r_xor» := t1
+      «r_or» := t2
+      «r_and» := t0
+    }
+  ),
   constraint := fun (s : State) (i : Input) => (
     true
   ),
   bad := fun (s : State) (i : Input) => (
     false || ((1#1 &&& (~~~((BitVec.ofBool (s.«r_nand» == ((~~~i.«a») ||| (~~~i.«b»)))) ||| (~~~(BitVec.ofBool (s.«r_nand» == (~~~(i.«a» &&& i.«b»)))))))) == 1#1)
-  ),
+  )
 }
 
 theorem Bitwise_safe : Bitwise_sys.safe := by sorry

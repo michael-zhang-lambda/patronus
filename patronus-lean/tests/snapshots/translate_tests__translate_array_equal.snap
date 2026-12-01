@@ -22,20 +22,27 @@ structure Input where
   «clk» : BitVec 1
 
 def ArrayEqual_sys : TransSys State Input State := {
-  init := fun (o : State) (i : Input) => {
-    «m1» := (BVArray.const (iw := 2) 0#4)
-    «m2» := (BVArray.const (iw := 2) 0#4)
-  },
-  next := fun (s : State) (i : Input) => {
-    «m1» := (if ((~~~(BitVec.ofBool (15#4 == 0#4))) == 1#1) then (BVArray.write s.«m1» i.«a» ((i.«d» &&& 15#4) ||| ((BVArray.read s.«m1» i.«a») &&& (~~~15#4)))) else s.«m1»)
-    «m2» := (if ((~~~(BitVec.ofBool (15#4 == 0#4))) == 1#1) then (BVArray.write s.«m2» i.«a» ((i.«d» &&& 15#4) ||| ((BVArray.read s.«m2» i.«a») &&& (~~~15#4)))) else s.«m2»)
-  },
+  init := fun (o : State) (i : Input) => (
+    {
+      «m1» := (BVArray.const (iw := 2) 0#4)
+      «m2» := (BVArray.const (iw := 2) 0#4)
+    }
+  ),
+  next := fun (s : State) (i : Input) => (
+    let t0 : BitVec 1 := (~~~(BitVec.ofBool (15#4 == 0#4)))
+    let t1 : BitVec 4 := (i.«d» &&& 15#4)
+    let t2 : BitVec 4 := (~~~15#4)
+    {
+      «m1» := (if (t0 == 1#1) then (BVArray.write s.«m1» i.«a» (t1 ||| ((BVArray.read s.«m1» i.«a») &&& t2))) else s.«m1»)
+      «m2» := (if (t0 == 1#1) then (BVArray.write s.«m2» i.«a» (t1 ||| ((BVArray.read s.«m2» i.«a») &&& t2))) else s.«m2»)
+    }
+  ),
   constraint := fun (s : State) (i : Input) => (
     true
   ),
   bad := fun (s : State) (i : Input) => (
     false || ((1#1 &&& (~~~((((BitVec.ofBool ((BVArray.read s.«m1» 0#2) == (BVArray.read s.«m2» 0#2))) &&& (BitVec.ofBool ((BVArray.read s.«m1» 1#2) == (BVArray.read s.«m2» 1#2)))) &&& (BitVec.ofBool ((BVArray.read s.«m1» 2#2) == (BVArray.read s.«m2» 2#2)))) &&& (BitVec.ofBool ((BVArray.read s.«m1» 3#2) == (BVArray.read s.«m2» 3#2)))))) == 1#1)
-  ),
+  )
 }
 
 theorem ArrayEqual_safe : ArrayEqual_sys.safe := by sorry
