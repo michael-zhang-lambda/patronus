@@ -192,10 +192,17 @@ fn lean_struct(fields: &[(String, Value)]) -> String {
 /// the canonical lines of `TransSys.simulate` on `trace` (after [`LEAN_TRACE_MARKER`]).
 pub fn lean_harness(ctx: &Context, sys: &TransitionSystem, trace: &Trace) -> String {
     let sys_name = if sys.name.is_empty() {
-        "System"
+        String::from("System")
     } else {
-        sys.name.as_str()
+        let name = sys.name.as_str();
+        name.replace(|c: char| !c.is_alphanumeric(), "_")
     };
+    let sys_name = if sys_name.chars().next().unwrap().is_numeric() {
+        format!("System_{sys_name}")
+    } else {
+        sys_name
+    };
+
     let (states, _) = signal_names(ctx, sys);
     let mut sorted_states: Vec<_> = states.iter().collect();
     sorted_states.sort_by(|a, b| a.1.cmp(&b.1));
