@@ -11,12 +11,10 @@ import HwFormal.BVArray
 namespace Accumulate
 
 structure State where
-  mk ::
   «x» : BitVec 4
   «y» : BitVec 4
 
 structure Input where
-  mk ::
   «d» : BitVec 4
   «en» : BitVec 1
   «clk» : BitVec 1

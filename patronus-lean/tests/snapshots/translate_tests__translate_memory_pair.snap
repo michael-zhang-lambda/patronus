@@ -11,12 +11,10 @@ import HwFormal.BVArray
 namespace MemoryPair
 
 structure State where
-  mk ::
   «mem_a» : BVArray 2 4
   «mem_b» : BVArray 2 4
 
 structure Input where
-  mk ::
   «ra» : BitVec 2
   «wd» : BitVec 4
   «wa» : BitVec 2

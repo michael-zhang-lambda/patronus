@@ -11,12 +11,10 @@ import HwFormal.BVArray
 namespace ArrayEqual
 
 structure State where
-  mk ::
   «m1» : BVArray 2 4
   «m2» : BVArray 2 4
 
 structure Input where
-  mk ::
   «d» : BitVec 4
   «a» : BitVec 2
   «clk» : BitVec 1

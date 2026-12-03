@@ -11,12 +11,10 @@ import HwFormal.BVArray
 namespace Swap
 
 structure State where
-  mk ::
   «a» : BitVec 1
   «b» : BitVec 1
 
 structure Input where
-  mk ::
   «clk» : BitVec 1
 
 def Swap_sys : TransSys State Input State := {

@@ -11,12 +11,10 @@ import HwFormal.BVArray
 namespace Compare
 
 structure State where
-  mk ::
   «scmp» : BitVec 4
   «ucmp» : BitVec 6
 
 structure Input where
-  mk ::
   «b» : BitVec 4
   «a» : BitVec 4
   «clk» : BitVec 1

@@ -11,12 +11,10 @@ import HwFormal.BVArray
 namespace aman_goel_4bit
 
 structure State where
-  mk ::
   «u» : BitVec 4
   «v» : BitVec 4
 
 structure Input where
-  mk ::
   «clk» : BitVec 1
 
 def aman_goel_4bit_sys : TransSys State Input State := {

@@ -11,7 +11,6 @@ import HwFormal.BVArray
 namespace Arith
 
 structure State where
-  mk ::
   «sum» : BitVec 4
   «big» : BitVec 70
   «neg» : BitVec 4
@@ -20,7 +19,6 @@ structure State where
   «diff» : BitVec 4
 
 structure Input where
-  mk ::
   «wb» : BitVec 70
   «wa» : BitVec 70
   «b» : BitVec 4

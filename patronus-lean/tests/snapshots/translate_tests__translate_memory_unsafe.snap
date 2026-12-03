@@ -11,11 +11,9 @@ import HwFormal.BVArray
 namespace MemoryUnsafe
 
 structure State where
-  mk ::
   «mem» : BVArray 2 4
 
 structure Input where
-  mk ::
   «wd» : BitVec 4
   «wa» : BitVec 2
   «we» : BitVec 1

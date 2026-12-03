@@ -11,12 +11,10 @@ import HwFormal.BVArray
 namespace aman_goel_16bit
 
 structure State where
-  mk ::
   «u» : BitVec 16
   «v» : BitVec 16
 
 structure Input where
-  mk ::
   «clk» : BitVec 1
 
 def aman_goel_16bit_sys : TransSys State Input State := {

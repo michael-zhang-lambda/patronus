@@ -11,14 +11,12 @@ import HwFormal.BVArray
 namespace Divide
 
 structure State where
-  mk ::
   «r_srem» : BitVec 4
   «r_sdiv» : BitVec 4
   «r_urem» : BitVec 4
   «r_udiv» : BitVec 4
 
 structure Input where
-  mk ::
   «b» : BitVec 4
   «a» : BitVec 4
   «clk» : BitVec 1

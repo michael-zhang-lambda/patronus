@@ -11,14 +11,12 @@ import HwFormal.BVArray
 namespace Memory
 
 structure State where
-  mk ::
   «valid» : BitVec 1
   «mem» : BVArray 2 4
   «last_addr» : BitVec 2
   «last_data» : BitVec 4
 
 structure Input where
-  mk ::
   «wd» : BitVec 4
   «wa» : BitVec 2
   «we» : BitVec 1

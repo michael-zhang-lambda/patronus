@@ -11,11 +11,9 @@ import HwFormal.BVArray
 namespace ImpliesSmod
 
 structure State where
-  mk ::
   «m» : BitVec 4
 
 structure Input where
-  mk ::
   «a» : BitVec 4
   «b» : BitVec 4
 

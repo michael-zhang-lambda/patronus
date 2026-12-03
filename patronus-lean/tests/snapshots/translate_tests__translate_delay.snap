@@ -11,12 +11,10 @@ import HwFormal.BVArray
 namespace Delay
 
 structure State where
-  mk ::
   «reg0» : BitVec 1
   «reg1» : BitVec 1
 
 structure Input where
-  mk ::
   «clk» : BitVec 1
 
 def Delay_sys : TransSys State Input State := {

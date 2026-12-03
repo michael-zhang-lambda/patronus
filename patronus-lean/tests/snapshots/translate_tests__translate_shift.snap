@@ -11,14 +11,12 @@ import HwFormal.BVArray
 namespace Shift
 
 structure State where
-  mk ::
   «r_sla» : BitVec 8
   «r_sra» : BitVec 8
   «r_srl» : BitVec 8
   «r_sll» : BitVec 8
 
 structure Input where
-  mk ::
   «sh» : BitVec 4
   «a» : BitVec 8
   «clk» : BitVec 1

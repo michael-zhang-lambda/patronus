@@ -11,13 +11,11 @@ import HwFormal.BVArray
 namespace NoNext
 
 structure State where
-  mk ::
   «x» : BitVec 4
   «free» : BitVec 4
   «_state_0» : BitVec 1
 
 structure Input where
-  mk ::
   «a» : BitVec 4
   «free$next» : BitVec 4
   «_state_0$next» : BitVec 1

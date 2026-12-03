@@ -11,11 +11,9 @@ import HwFormal.BVArray
 namespace Constraint
 
 structure State where
-  mk ::
   «x» : BitVec 4
 
 structure Input where
-  mk ::
   «a» : BitVec 4
   «clk» : BitVec 1
 

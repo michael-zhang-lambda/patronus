@@ -11,11 +11,9 @@ import HwFormal.BVArray
 namespace Overflow
 
 structure State where
-  mk ::
   «count» : BitVec 2
 
 structure Input where
-  mk ::
   «clk» : BitVec 1
 
 def Overflow_sys : TransSys State Input State := {
